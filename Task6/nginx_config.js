@@ -1,5 +1,8 @@
 http {
-    # Настройка upstream для балансировки нагрузки
+    server_tokens off;
+    
+    limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/m;
+    
     upstream backend_servers {
         server backend1.example.com;
         server backend2.example.com;
@@ -10,8 +13,11 @@ http {
         listen 80;
 
         location / {
+            limit_req zone=api_limit;
+            
+            limit_req_status 429;
+            
             proxy_pass http://backend_servers;
         }
-
     }
-} 
+}
